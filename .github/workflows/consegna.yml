@@ -1,0 +1,26 @@
+# Copia i programmi gia' compilati (run 52935942521) nel ramo "binari"
+name: Consegna binari
+on:
+  push:
+    branches: [consegna]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copia
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir b && cd b
+          gh run download 52935942521 -R "$REPO" -n "WinUAE x64" -D x64
+          gh run download 52935942521 -R "$REPO" -n "WinUAE 32-bit" -D x86
+          find . -type f -exec ls -l {} +
+          git init -q -b binari
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -q -m "WinUAE con patch OKIKA, dal commit a9fa7c4"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" binari
